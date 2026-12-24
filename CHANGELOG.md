@@ -1,4 +1,17 @@
 
+## v0.14.0 (2026-12-24)
+
+### BREAKING CHANGE
+
+- `cls place` without options, and the API server, now place with the evidence rule: records carry a `scores` object, a query may stop at an internal clade with `Evidence below threshold`, and no record is `Inconclusive`. Use `--no-evidence-rule` for the former behaviour.
+- some queries that were `Unclassifiable` with `No decisive evidence among the root children: best 0, strongest sibling 0` are now placed at the root clade.
+
+### Feat
+
+- apply the evidence rule by default in cls place (#33)
+- place at the root a query with no k-mer specific to a child of the root (#34)
+
+
 ## v0.13.0 (2026-11-17)
 
 ### Feat
