@@ -72,15 +72,23 @@ pub(crate) struct Arguments {
     #[arg(short, long, action=ArgAction::SetTrue)]
     pub(super) remove_intersection: Option<bool>,
 
-    /// Evidence rule
+    /// Turn the evidence rule off
     ///
-    /// Descend into a clade only when the query holds k-mers specific to it
-    /// (indexed under it, under none of its siblings and under no clade left
-    /// behind on the way from the root), and clearly more of them than any
-    /// sibling holds. Otherwise the placement stops at the parent clade. It
-    /// keeps queries from lineages missing from the reference out of a
-    /// sibling's clade. Each record then carries a `scores` field.
-    #[arg(short, long, action=ArgAction::SetTrue)]
+    /// By default the descent enters a clade only when the query holds k-mers
+    /// specific to it (indexed under it, under none of its siblings and under
+    /// no clade left behind on the way from the root), and clearly more of
+    /// them than any sibling holds. Otherwise the placement stops at the
+    /// parent clade. This keeps queries from lineages missing from the
+    /// reference out of a sibling's clade, and each record carries a `scores`
+    /// field. With this option the descent follows the child with the most
+    /// k-mers by any margin, as it did by default before the rule became the
+    /// default, and no `scores` field is written.
+    #[arg(long, action=ArgAction::SetTrue, conflicts_with = "evidence_rule")]
+    pub(super) no_evidence_rule: bool,
+
+    /// Former switch of the evidence rule, which is now the default. Accepted
+    /// and ignored.
+    #[arg(short, long, action=ArgAction::SetTrue, hide = true)]
     pub(super) evidence_rule: bool,
 
     /// Minimum evidence (evidence rule)
@@ -91,14 +99,14 @@ pub(crate) struct Arguments {
     /// the reference lacks, 32 to 64 suits reads of 150 bases and 64 to 96
     /// reads of 250 bases. Keep it under a quarter of the query's k-mers,
     /// 2 x (length - k + 1). See section 3.3 of the book.
-    #[arg(long, default_value = "2", requires = "evidence_rule")]
+    #[arg(long, default_value = "2", conflicts_with = "no_evidence_rule")]
     pub(super) min_evidence: u32,
 
     /// Maximum rival ratio (evidence rule)
     ///
     /// The largest ratio allowed between the specific k-mers of the strongest
     /// sibling and those of the chosen clade.
-    #[arg(long, default_value = "0.2", requires = "evidence_rule")]
+    #[arg(long, default_value = "0.2", conflicts_with = "no_evidence_rule")]
     pub(super) max_rival_ratio: f64,
 
     /// Minimum containment ratio (evidence rule, calibrated databases)
@@ -107,7 +115,7 @@ pub(crate) struct Arguments {
     /// query's k-mers under that clade is at least this ratio of the lowest
     /// share any of the clade's own leaves has with the rest of it. Zero
     /// turns the test off.
-    #[arg(long, default_value = "0.25", requires = "evidence_rule")]
+    #[arg(long, default_value = "0.25", conflicts_with = "no_evidence_rule")]
     pub(super) min_containment_ratio: f64,
 
     /// Force overwrite
@@ -201,7 +209,7 @@ pub(crate) fn place_sequences_cmd(
             &args.force_overwrite,
             &args.out_format,
             &args.remove_intersection,
-            &args.evidence_rule.then_some(EvidenceRule {
+            &(!args.no_evidence_rule).then_some(EvidenceRule {
                 min_evidence: args.min_evidence,
                 max_rival_ratio: args.max_rival_ratio,
                 min_containment_ratio: args.min_containment_ratio,

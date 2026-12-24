@@ -88,16 +88,16 @@ fn place_writes_jsonl_lines() {
     assert_placed_results(&read_jsonl_results(&path), &s.queries);
 }
 
-/// 009-evidence-placement: `--evidence-rule` adds a `scores` object to every
-/// placed record, and the default rule writes none.
+/// The evidence rule is the default: every placed record carries a `scores`
+/// object, and `--no-evidence-rule` writes none.
 #[test]
-fn place_with_evidence_rule_reports_scores() {
+fn place_applies_the_evidence_rule_by_default() {
     let s = setup(13);
     let out = s.dir.path().join("out");
 
     place(&s.db, &out)
         .arg(&s.query_path)
-        .args(["--out-format", "jsonl", "--evidence-rule"])
+        .args(["--out-format", "jsonl"])
         .assert()
         .success();
 
@@ -114,18 +114,42 @@ fn place_with_evidence_rule_reports_scores() {
 
     place(&s.db, &out)
         .arg(&s.query_path)
-        .args(["--out-format", "jsonl", "-f"])
+        .args(["--out-format", "jsonl", "-f", "--no-evidence-rule"])
         .assert()
         .success();
 
-    for result in read_jsonl_results(&s.dir.path().join("out.jsonl")).values()
-    {
+    for result in read_jsonl_results(&s.dir.path().join("out.jsonl")).values() {
         assert!(result.get("scores").is_none(), "{result}");
     }
 }
 
+/// `--evidence-rule` (`-e`) was the switch before the rule became the
+/// default. It is still accepted and gives the same output as no option.
 #[test]
-fn place_evidence_options_need_the_evidence_rule() {
+fn place_accepts_the_former_evidence_rule_switch() {
+    let s = setup(13);
+    let default_out = s.dir.path().join("default");
+    let switch_out = s.dir.path().join("switch");
+
+    place(&s.db, &default_out)
+        .arg(&s.query_path)
+        .args(["--out-format", "jsonl"])
+        .assert()
+        .success();
+    place(&s.db, &switch_out)
+        .arg(&s.query_path)
+        .args(["--out-format", "jsonl", "-e"])
+        .assert()
+        .success();
+
+    assert_eq!(
+        std::fs::read_to_string(s.dir.path().join("default.jsonl")).unwrap(),
+        std::fs::read_to_string(s.dir.path().join("switch.jsonl")).unwrap()
+    );
+}
+
+#[test]
+fn place_evidence_options_work_without_a_switch() {
     let s = setup(14);
     let out = s.dir.path().join("out");
 
@@ -133,8 +157,20 @@ fn place_evidence_options_need_the_evidence_rule() {
         .arg(&s.query_path)
         .args(["--min-evidence", "5"])
         .assert()
+        .success();
+}
+
+#[test]
+fn place_evidence_options_conflict_with_no_evidence_rule() {
+    let s = setup(14);
+    let out = s.dir.path().join("out");
+
+    place(&s.db, &out)
+        .arg(&s.query_path)
+        .args(["--no-evidence-rule", "--min-evidence", "5"])
+        .assert()
         .failure()
-        .stderr(predicate::str::contains("--evidence-rule"));
+        .stderr(predicate::str::contains("--no-evidence-rule"));
 }
 
 #[test]

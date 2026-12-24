@@ -47,6 +47,13 @@ child is selected and the descent continues below it. In each placement record,
 `one` is the score of the selected clade and `rest` is the score of its
 strongest sibling.
 
+The records below show the four statuses. By default the descent applies the
+evidence rule ([3.3](#33-the-evidence-rule)): each placed record also carries
+a `scores` object, a descent that stops at an internal node gives the message
+`Evidence below threshold`, and no record is `Inconclusive`. The
+`MaxResolutionReached` and `Inconclusive` examples are those of
+`--no-evidence-rule`.
+
 ```yaml
 # Ids and k-mer counts below are illustrative.
 # Every placement is an object tagged by `status`: IdentityFound,
@@ -118,19 +125,22 @@ code: 'Unclassifiable: Query sequence has no overlapping kmers with the referenc
 
 ## 3.3 The evidence rule
 
-By default the descent follows the child with the most query k-mers, by any
-margin. A query from a lineage that the reference lacks then ends inside a
-sibling's clade, for example in a sister species.
-
-With `--evidence-rule` (`-e`), the descent enters a child only on k-mers
-specific to it: indexed under that child, under none of its siblings, and under
+`cls place` applies the evidence rule by default. The descent enters a child
+only on k-mers specific to it: indexed under that child, under none of its siblings, and under
 no clade left behind on the way from the root. The child must hold at least
 `--min-evidence` of them (default 2), and its strongest sibling at most
 `--max-rival-ratio` times as many (default 0.2; lower is stricter). Otherwise
 the placement stops at the current clade with `MaxResolutionReached`. A tie
 never happens, so no record is `Inconclusive`.
 
-Each placed record then carries a `scores` object:
+With `--no-evidence-rule` the descent follows the child with the most query
+k-mers, by any margin. A query from a lineage that the reference lacks then
+ends inside a sibling's clade, for example in a sister species, and the records
+carry no `scores` object. Up to version 0.13 this was the default and the rule
+was turned on with `--evidence-rule` (`-e`); that option is still accepted and
+changes nothing.
+
+Each placed record carries a `scores` object:
 
 ```yaml
 ---
@@ -250,8 +260,8 @@ Placement uses them as follows.
 
 ## 3.5 Refused queries
 
-A query that classeq2 does not place is `Unclassifiable`. With the evidence
-rule on a calibrated database there are four reasons, given in the message:
+A query that classeq2 does not place is `Unclassifiable`. On a calibrated
+database there are four reasons, given in the message:
 
 | Message | Meaning |
 |---|---|
@@ -274,7 +284,7 @@ classeq2 was compared with EPA-ng, pplacer, APPLES-2, EPIK, App-SpaM and BLAST
 on five protein-coding genes of five bacterial groups (the *Bacillus subtilis*
 group, *Xanthomonas*, *Bacteroides*, *Burkholderia* and *Streptomyces*), GAPDH
 of *Colletotrichum* and 18S of eukaryotes. For 150-base reads of a
-protein-coding gene, with `--evidence-rule`; cells with a range are the median
+protein-coding gene, with the evidence rule; cells with a range are the median
 of the five groups, with the lowest and the highest group:
 
 | | classeq2 | EPIK | BLAST | EPA-ng |
@@ -338,7 +348,6 @@ also reports what that clade is: its name, its rank, its taxon identifier.
 cls place \
     -d bsub-gyrb.cls \
     -a annotations.yaml \
-    -e \
     -o placed_sequences \
     sequences.fasta
 ```
@@ -457,7 +466,7 @@ classeq2 that built the database, and `size` is that of all its files.
 
 ```bash
 cls db fetch bsub-gyrb
-cls place -d bsub-gyrb/bsub-gyrb.cls -a bsub-gyrb/annotations.yaml -e \
+cls place -d bsub-gyrb/bsub-gyrb.cls -a bsub-gyrb/annotations.yaml \
     -o placed_sequences sequences.fasta
 ```
 

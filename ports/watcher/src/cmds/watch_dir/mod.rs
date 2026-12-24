@@ -32,7 +32,10 @@ use apalis_core::{
 use async_std::task::sleep;
 use clap::Parser;
 use classeq_core::{
-    domain::dtos::{annotation::Annotation, file_or_stdin::FileOrStdin},
+    domain::dtos::{
+        annotation::Annotation, evidence_rule::EvidenceRule,
+        file_or_stdin::FileOrStdin,
+    },
     use_cases::place_sequences,
 };
 use classeq_ports_lib::{
@@ -491,7 +494,7 @@ fn do_placement(
         &true,
         &cls_config.output_format,
         &cls_config.remove_intersection,
-        &None,
+        &Some(EvidenceRule::default()),
         &Some(span),
     ) {
         let msg = format!(

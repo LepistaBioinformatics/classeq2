@@ -190,10 +190,10 @@ file and ask again.
 
 ## 5.8 Things to know
 
-- The server places without the evidence rule of `cls place -e`
-  ([3.3](/docs/book/03-place-sequence-cli.md#33-the-evidence-rule)), so its
-  records have no `scores` field and can be `Inconclusive` where two clades
-  tie. For the evidence rule, use the command line.
+- The server places with the defaults of `cls place`, the evidence rule
+  included ([3.3](/docs/book/03-place-sequence-cli.md#33-the-evidence-rule)),
+  so each placed record has a `scores` field. For other values of the rule, or
+  to turn it off, use the command line.
 - Whoever has the identifier of a work directory can read its files. Do not
   publish it.
 - The files stay on the server until its administrator removes them.

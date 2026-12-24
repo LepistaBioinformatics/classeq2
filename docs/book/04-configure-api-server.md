@@ -187,9 +187,9 @@ looked at again, so a new analysis needs a new work directory.
   identifiers are long and random, which is not access control. Run the server
   inside a trusted network, or behind a proxy that authenticates.
 - **Use TLS in the proxy.** The server speaks plain HTTP.
-- **The server places with the default rule of `cls place`, without the
-  evidence rule (`-e`)** ([3.3](/docs/book/03-place-sequence-cli.md#33-the-evidence-rule)),
-  and with the match coverage that the database was calibrated with. An
+- **The server places with the defaults of `cls place`**: the evidence rule
+  ([3.3](/docs/book/03-place-sequence-cli.md#33-the-evidence-rule)) with its
+  default values, and the match coverage that the database was calibrated with. An
   analysis cannot ask for other settings; for those, use the command line.
 - **Size the watcher for the load.** Analyses are placed one after the other
   by each watcher, with `maxThreads` threads each.
