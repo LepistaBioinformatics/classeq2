@@ -268,7 +268,14 @@ database there are four reasons, given in the message:
 | `may not be related to the phylogeny` | No k-mer of the query is in the database. |
 | `Insufficient kmers coverage` | The query shares fewer k-mers with the tree than the default match coverage of [3.4](#34-calibrated-databases) asks. This is the test that measures distance. |
 | `Insufficient kmers coverage under the root child` | The reference is deep: the two sides of its root share with each other under a quarter of what a side shares within itself. The query shares less with the side it enters than nearly all of that side's own leaves do (their 5th percentile, measured at `build-db`). Sequences of neighbouring genera end here on a reference of a whole genus, and so do many species the reference does not hold. |
-| `No decisive evidence among the root children` | The query is related to the tree, but no child of the root holds clearly more k-mers of its own than the others. Sequences of a sister group of the reference often end here. |
+| `No decisive evidence among the root children` | The query is related to the tree and two or more children of the root hold k-mers of their own, none of them clearly ahead: the reference contradicts itself about the query. Sequences of a sister group of the reference often end here. |
+
+A query that passes the coverage tests and holds no k-mer specific to any
+child of the root is not refused. It lies in a region that the whole reference
+shares, so it belongs to the reference and cannot be resolved: it is placed at
+the root, with `MaxResolutionReached: No k-mer specific to a child of the
+root`. Short reads of a conserved stretch of the gene end here. Up to version
+0.13 these queries were refused with the fourth message.
 
 Refused queries are the intended answer for sequences from outside the
 reference. Use `-m` to set the coverage threshold by hand.

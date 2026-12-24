@@ -423,6 +423,29 @@ pub(super) fn place_sequence(
                 && rival as f64 <= rule.max_rival_ratio * best as f64;
 
             if !decisive {
+                // No k-mer of the query is specific to a child of the root:
+                // the query passed the coverage tests on a region the whole
+                // reference shares. It belongs to the reference and cannot
+                // be resolved, so it is placed at the root. When children
+                // of the root hold specific k-mers and none is clearly
+                // ahead, the reference contradicts itself about the query,
+                // which stays refused.
+                if iteration == 1 && best == 0 {
+                    return Ok((
+                        MaxResolutionReached(
+                            parent.id,
+                            "No k-mer specific to a child of the root"
+                                .to_string(),
+                        ),
+                        Some(PlacementScores {
+                            coverage: matches.len() as f64
+                                / query_distinct_kmers as f64,
+                            evidence: 0,
+                            rival: 0,
+                        }),
+                    ));
+                }
+
                 if iteration == 1 {
                     let msg = format!(
                         "No decisive evidence among the root children: \
@@ -644,7 +667,7 @@ mod tests {
         synth,
         use_cases::map_kmers_to_tree,
     };
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, HashMap};
     use tempfile::TempDir;
     use uuid::Uuid;
 
@@ -750,6 +773,94 @@ mod tests {
 
         let (status, _) = place(0.0);
         assert_eq!(identity_clade_id(&status), Some(leaf.id));
+    }
+
+    /// A dataset whose leaves all start with the same `shared` bases, and
+    /// the child of the root each leaf sits under.
+    fn dataset_with_a_shared_start(
+        shared: usize,
+    ) -> (Tree, Vec<(String, String)>, HashMap<String, u64>) {
+        let topology = synth::default_topology();
+        let mut records = synth::evolve(&topology, L, 3);
+        let start = records[0].1[..shared].to_string();
+        for (_, seq) in records.iter_mut() {
+            seq.replace_range(..shared, &start);
+        }
+
+        let tree = build_tree(&topology, &records, 4);
+        let sides = tree
+            .root
+            .get_leaves_with_paths(None)
+            .into_iter()
+            .map(|(clade, path)| (clade.name.clone().unwrap(), path[1]))
+            .collect();
+
+        (tree, records, sides)
+    }
+
+    fn place_with_the_evidence_rule(
+        tree: &Tree,
+        seq: &str,
+    ) -> (PlacementStatus, Option<PlacementScores>) {
+        let index = KmerIndex::freeze(tree.kmers_map.as_ref().unwrap());
+
+        place_sequence(
+            &SequenceHeader::new("query"),
+            &SequenceBody::new(seq),
+            tree,
+            &index,
+            &None,
+            &Some(0.05),
+            &None,
+            &Some(EvidenceRule::default()),
+            &None,
+        )
+        .unwrap()
+    }
+
+    /// A query that passes the coverage test and holds no k-mer specific to
+    /// any child of the root lies in a region the whole reference shares: it
+    /// belongs to the reference and cannot be resolved, so it is placed at
+    /// the root.
+    #[test]
+    fn evidence_rule_places_at_the_root_a_query_of_a_region_all_leaves_share() {
+        let (tree, records, _) = dataset_with_a_shared_start(200);
+
+        let (status, scores) =
+            place_with_the_evidence_rule(&tree, &records[0].1[..200]);
+
+        assert_eq!(
+            status,
+            MaxResolutionReached(
+                tree.root.id,
+                "No k-mer specific to a child of the root".to_string()
+            )
+        );
+        let scores = scores.unwrap();
+        assert_eq!((scores.evidence, scores.rival), (0, 0));
+        assert!(scores.coverage > 0.9);
+    }
+
+    /// A query with k-mers specific to more than one child of the root, and
+    /// none of them clearly ahead, is contradicted by the reference: it
+    /// stays refused.
+    #[test]
+    fn evidence_rule_refuses_a_query_the_root_children_contradict() {
+        let (tree, records, sides) = dataset_with_a_shared_start(200);
+        let (first_name, first) = &records[0];
+        let (_, other) = records
+            .iter()
+            .find(|(name, _)| sides[name] != sides[first_name])
+            .unwrap();
+        let query = format!("{}{}", &first[300..500], &other[500..700]);
+
+        let (status, scores) = place_with_the_evidence_rule(&tree, &query);
+
+        assert!(
+            matches!(&status, Unclassifiable(msg) if msg.starts_with("No decisive evidence among the root children")),
+            "{status:?}"
+        );
+        assert!(scores.is_none());
     }
 
     fn leaf_id(tree: &Tree, name: &str) -> u64 {

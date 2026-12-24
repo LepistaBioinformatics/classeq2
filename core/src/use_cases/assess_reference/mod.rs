@@ -562,7 +562,12 @@ fn simulate(
                 false => Stop::NoEvidence,
             };
 
-            return Some(((!at_root).then_some(clade), stop));
+            // At the root a query with no specific k-mer under any child
+            // is placed at the root, and one whose children contradict each
+            // other is refused, as `cls place` does.
+            let placed = !at_root || best == 0;
+
+            return Some((placed.then_some(clade), stop));
         }
 
         let chosen = node.children[chosen];
