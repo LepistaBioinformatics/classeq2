@@ -242,7 +242,7 @@ gives an error, never a crash.
 
 ## 2.6 Check a reference before building
 
-`cls assess` estimates how well `cls place --evidence-rule` will work on a
+`cls assess` estimates how well `cls place` will work on a
 reference. It takes the tree and the alignment of `build-db`, with the same
 options, and writes no database.
 
