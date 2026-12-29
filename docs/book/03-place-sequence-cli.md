@@ -574,7 +574,7 @@ terminal.
 |---|---|
 | `Could not create output directory <path>: <reason>` | The directory of `-o` does not exist and could not be created. |
 | `Could not read query sequences: <reason>` | The query file is missing or is not FASTA. |
-| `Could not overwrite existing file <path> when overwrite option is `false`.` | The output exists. Use `-f` to replace it. |
+| ``Could not overwrite existing file <path> when overwrite option is `false`.`` | The output exists. Use `-f` to replace it. |
 | `Could not create output file <path>: <reason>` | The output or the `.error` file could not be opened for writing. |
 | `Could not write output file <path>: <reason>` | Writing failed, for example on a full disk. |
 
