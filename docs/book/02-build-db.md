@@ -271,7 +271,7 @@ For each kind it gives the share of every outcome:
 | `Exact` | The clade the missing one was attached to in the input tree |
 | `Under` | A clade that contains it: correct, but shallow |
 | `Over`, `Wrong` | False annotations |
-| `Refused` | Unclassifiable |
+| `Refused` | `Unclassifiable`, for any of the reasons of [3.9](/docs/book/03-place-sequence-cli.md#39-statuses-messages-and-errors) |
 
 Three more values say why queries stop above their clade:
 

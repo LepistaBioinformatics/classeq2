@@ -144,7 +144,8 @@ curl -o result.yaml http://localhost:8080/wd/$WD/23091
 The result has the format of `cls place`
 ([3.2](/docs/book/03-place-sequence-cli.md#32-output-format)), one record
 for each query, with the annotations of its clade when the database has an
-annotation file:
+annotation file. The statuses and messages of the `code` field are listed in
+[3.9](/docs/book/03-place-sequence-cli.md#39-statuses-messages-and-errors):
 
 ```yaml
 ---
