@@ -14,7 +14,11 @@ use tracing_subscriber::{fmt, EnvFilter};
 #[derive(Subcommand, Debug)]
 #[command(author, version, about, long_about = None)]
 enum Opts {
+    /// Run the jobs sent through the API
     Watch(cmds::watch_dir::Arguments),
+
+    /// Watch a directory of reads and report the target organisms found
+    Detect(cmds::detect::Arguments),
 }
 
 #[async_std::main]
@@ -73,6 +77,9 @@ async fn main() -> Result<()> {
     match args.opts {
         Opts::Watch(watch_args) => {
             cmds::watch_dir::start_watch_directory_cmd(watch_args).await?
+        }
+        Opts::Detect(detect_args) => {
+            cmds::detect::start_detect_cmd(detect_args)?
         }
     };
 

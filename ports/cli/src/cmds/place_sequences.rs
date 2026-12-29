@@ -11,7 +11,7 @@ use classeq_core::{
     },
     use_cases::place_sequences,
 };
-use classeq_ports_lib::{load_database, MatchCoverage};
+use classeq_ports_lib::{load_database, prepare_query, MatchCoverage};
 use std::time::Instant;
 use std::{path::PathBuf, time::Duration};
 use tracing::{info, info_span};
@@ -19,8 +19,11 @@ use uuid::Uuid;
 
 #[derive(Parser, Debug)]
 pub(crate) struct Arguments {
-    /// If the value is "-", the STDIN will be used and this command will expect
-    /// to receive the blutils output from the STDIN.
+    /// The queries: a FASTA or FASTQ file, plain or compressed with gzip
+    ///
+    /// The format is told from the content. A FASTQ or compressed file is
+    /// first written as FASTA to a temporary file beside the output. If the
+    /// value is "-", FASTA is read from the STDIN.
     #[clap(default_value = "-")]
     pub(super) query: FileOrStdin,
 
@@ -194,9 +197,26 @@ pub(crate) fn place_sequences_cmd(
     let now = Instant::now();
 
     let per_seq_time = {
-        if let Source::Arg(path) = &args.query.source {
-            std::fs::metadata(path)?;
-        }
+        // Kept until the placement ends: it holds the temporary FASTA.
+        let prepared = match &args.query.source {
+            Source::Arg(path) => {
+                let temp_dir = args
+                    .output_file_path
+                    .parent()
+                    .filter(|dir| !dir.as_os_str().is_empty())
+                    .unwrap_or(std::path::Path::new("."));
+
+                Some(prepare_query(std::path::Path::new(path), temp_dir)?)
+            }
+            Source::Stdin => None,
+        };
+
+        let query = match &prepared {
+            Some(prepared) => {
+                FileOrStdin::from_file(&prepared.path().to_string_lossy())
+            }
+            None => args.query,
+        };
 
         let mut tree = load_database(args.database_file_path)?;
 
@@ -210,7 +230,7 @@ pub(crate) fn place_sequences_cmd(
         }
 
         match place_sequences(
-            args.query,
+            query,
             &tree,
             &args.output_file_path,
             &args.iterations,
