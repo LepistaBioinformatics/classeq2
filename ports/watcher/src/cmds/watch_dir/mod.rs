@@ -490,7 +490,7 @@ fn do_placement(
         &tree_model,
         &output_file,
         &None,
-        &None,
+        &cls_config.match_coverage.unwrap_or_default().value(),
         &true,
         &cls_config.output_format,
         &cls_config.remove_intersection,

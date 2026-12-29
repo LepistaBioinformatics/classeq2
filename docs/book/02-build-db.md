@@ -296,7 +296,9 @@ The thresholds come from three datasets, so read the verdict as an
 indication. With a `Poor` verdict for the kind of query you have, use an
 alignment-based placement tool instead.
 
-Options `-k`, `-s`, `--min-evidence` and `--max-rival-ratio` have the meaning
+Options `-k`, `-s`, `--min-evidence`, `--max-rival-ratio` and
+`--match-coverage` (the `-m` of `place`: `isolate`, `screening`, `community`,
+`environmental` or a number, `community` by default) have the meaning
 they have in `build-db` and `place`, so the command also shows what a
 different value would change. `--per-query FILE` writes one line per
 simulated query.

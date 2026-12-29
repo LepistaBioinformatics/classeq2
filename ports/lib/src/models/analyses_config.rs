@@ -1,3 +1,4 @@
+use super::MatchCoverage;
 use anyhow::Result;
 use apalis::prelude::*;
 use classeq_core::domain::dtos::output_format::OutputFormat;
@@ -30,6 +31,11 @@ pub struct PlacementConfig {
     pub remove_intersection: Option<bool>,
 
     pub output_format: OutputFormat,
+
+    /// A word (isolate, screening, community, environmental) or a number
+    /// from 0 to 1. Without it, community (0.5).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub match_coverage: Option<MatchCoverage>,
 
     pub work_dir: String,
 }

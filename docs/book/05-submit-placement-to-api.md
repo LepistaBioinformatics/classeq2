@@ -109,6 +109,7 @@ curl -X POST http://localhost:8080/wd/$WD/config \
 | `outputFormat` | yes | `yaml` or `jsonl` |
 | `workDir` | yes | Identifier of the work directory |
 | `removeIntersection` | no | `true` scores each clade only by the k-mers that none of its siblings share, as `--remove-intersection` of `cls place` |
+| `matchCoverage` | no | `isolate`, `screening`, `community`, `environmental` or a number from 0 to 1, as `-m` of `cls place` ([3.4](/docs/book/03-place-sequence-cli.md#choosing-the-match-coverage--m)); `community` without it |
 | `overwrite` | no | Recorded with the analysis |
 
 `name`, `description`, `email`, `workDir` and `overwrite` are kept in the

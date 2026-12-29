@@ -7,6 +7,7 @@ use classeq_core::{
     domain::dtos::evidence_rule::EvidenceRule,
     use_cases::{assess_reference, AssessOptions, Assessment, OutcomeShares},
 };
+use classeq_ports_lib::MatchCoverage;
 use std::{fmt::Write as _, path::PathBuf};
 
 #[derive(Parser, Debug)]
@@ -63,6 +64,11 @@ pub(crate) struct Arguments {
     /// reach (as in `place`)
     #[arg(long, default_value = "0.25")]
     pub(super) min_containment_ratio: f64,
+
+    /// Minimum match coverage (as in `place`): isolate, screening,
+    /// community, environmental, or a number from 0 to 1
+    #[arg(long, default_value = "community")]
+    pub(super) match_coverage: MatchCoverage,
 
     /// The most leaves used as queries for each missing clade
     #[arg(long, default_value = "3")]
@@ -139,6 +145,7 @@ pub(crate) fn assess_cmd(
         read_length: args.read_length,
         reads_per_leaf: args.reads_per_leaf,
         leaves_per_clade: args.leaves_per_clade,
+        match_coverage: args.match_coverage.value(),
         rule: EvidenceRule {
             min_evidence: args.min_evidence,
             max_rival_ratio: args.max_rival_ratio,
