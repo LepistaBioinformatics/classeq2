@@ -23,7 +23,9 @@ better choice.
 The placement process should be done from the command line interface (CLI) or
 using the application programming interface (API) server. The CLI is the primary
 way to use the tool, but the API server can be used to place sequences in a
-distributed way.
+distributed way. A watch mode places the files of reads that arrive in a
+directory and tells when a clade of interest is found. The queries may be
+FASTA or FASTQ, plain or compressed with gzip.
 
 - [01. Installation ⚙️](/docs/book/01-installation.md)
 - [02. Build Database 🏗️](/docs/book/02-build-db.md): rooting, building, the database format, `cls assess`
@@ -31,3 +33,4 @@ distributed way.
 - [04. Configure the API server 🔧](/docs/book/04-configure-api-server.md)
 - [05. Place Sequences using the API 🔗](/docs/book/05-submit-placement-to-api.md)
 - [06. Telemetry and Benchmarking Classeq 🕒](/docs/book/06-telemetry-and-benchmark.md)
+- [07. Watch a Directory for Target Organisms 🔭](/docs/book/07-watch-a-directory.md): files of reads placed as they arrive, on one or several databases, with a notice when a target clade reaches a number of reads

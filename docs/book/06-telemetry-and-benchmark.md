@@ -192,3 +192,5 @@ micro-benchmark of `place_sequences` on an in-memory synthetic database.
 ---
 
 [◀️ Prev | Place Sequence Using API](/docs/book/05-submit-placement-to-api.md)
+
+[▶️ Next | Watch a Directory for Target Organisms](/docs/book/07-watch-a-directory.md)

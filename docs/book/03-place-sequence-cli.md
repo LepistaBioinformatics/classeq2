@@ -32,6 +32,17 @@ cat sequences.fasta | cls place \
     -o placed_sequences.yaml
 ```
 
+The queries may be FASTA or FASTQ, plain or compressed with gzip
+(`reads.fastq.gz`, for example). The format is told from the content of the
+file, not from its name. A FASTQ or compressed file is first written as FASTA
+to a temporary file beside the output, removed when the placement ends, so
+leave room there for the uncompressed reads. The standard input takes FASTA
+only.
+
+To place the files of a directory as they arrive, and to be told when a clade
+of interest is found, see
+[chapter 7](/docs/book/07-watch-a-directory.md).
+
 The help command can be used to show the available options and arguments for the
 `cls place` command.
 
@@ -344,40 +355,44 @@ classeq2 was compared with EPA-ng, pplacer, APPLES-2, EPIK, App-SpaM and BLAST
 on five protein-coding genes of five bacterial groups (the *Bacillus subtilis*
 group, *Xanthomonas*, *Bacteroides*, *Burkholderia* and *Streptomyces*), GAPDH
 of *Colletotrichum* and 18S of eukaryotes. For 150-base reads of a
-protein-coding gene, with the evidence rule; cells with a range are the median
-of the five groups, with the lowest and the highest group:
+protein-coding gene, with cls 0.15 at its defaults (the evidence rule and
+`-m community`); cells with a range are the median of the five groups, with
+the lowest and the highest group:
 
 | | classeq2 | EPIK | BLAST | EPA-ng |
 |---|---|---|---|---|
-| Threshold to choose | none | yes | yes | yes |
-| Reads per second, one thread | 19,000 | 39,000 | 258 | 44 |
-| Memory | 23 MB | 47 MB | 1.3 GB | 0.3 GB |
-| Reads of other genera accepted, reference of a clade | 2% (0 to 7%) | 26% (10 to 43%) | 0% (0 to 3%) | 0.4% (0 to 3%) |
-| Reads of a sister group at 85% to 90% ANI accepted | 19% (15 to 29%) | 33% (13 to 63%) | 11% (3 to 20%) | 10% (8 to 21%) |
-| Reads of other genera accepted, reference of the whole genus | 4% (0 to 13%) | 40% (10 to 48%) | 1% (0 to 9%) | 2% (0 to 9%) |
-| False annotations, in-lineage reads | 16% (6 to 27%) | 32% (9 to 36%) | 0.1% (0.1 to 0.8%), with LCA | 39% (13 to 51%) |
-| Exact clade, in-lineage reads | 12% (8 to 19%) | 21% (17 to 32%) | 4% (2 to 11%), with LCA | 20% (15 to 32%) |
+| Threshold to choose | a default, or a word for the kind of sample | yes | yes | yes |
+| Reads per second, one thread | 19,000 | 42,000 | 268 | 46 |
+| Memory | 26 MB | 47 MB | 1.3 GB | 0.3 GB |
+| Reads of other genera accepted, reference of a clade | 1% (0 to 5%) | 48% (11 to 58%) | 0.2% (0 to 3%) | 0.3% (0 to 3%) |
+| Reads of a sister group at 85% to 90% ANI accepted | 21% (19 to 24%) | 62% (30 to 76%) | 17% (14 to 20%) | 19% (15 to 24%) |
+| Reads of other genera accepted, reference of the whole genus | 4% (0 to 24%) | 44% (11 to 59%) | 0.9% (0 to 22%) | 2% (0 to 18%) |
+| False annotations, in-lineage reads | 18% (7 to 25%) | 35% (11 to 35%) | 0.2% (0.1 to 0.8%), with LCA | 44% (15 to 54%) |
+| Exact clade, in-lineage reads | 12% (9 to 20%) | 21% (17 to 33%) | 4% (2 to 14%), with LCA | 20% (15 to 32%) |
 
 The in-lineage reads are those of a clade taken out of the reference;
-classeq2 refuses 38% of them (23% to 53%), and the other tools are cut on
-their own score where they refuse as many.
+classeq2 refuses 32% of them (26% to 50%), and the other tools are cut on
+their own score where they refuse as many. On four other groups
+(*Pseudomonas*, *Vibrio*, *Mycobacterium* and *Staphylococcus*) classeq2
+accepted 0.2% of the reads of other genera (0 to 0.6%) and made 11% of false
+annotations (4% to 16%).
 
 **Use classeq2** to classify many short reads of a protein-coding marker
 when the reference does not cover everything in the sample: it is fast, it
 needs no alignment of the reads, and it refuses sequences from outside the
-reference without a threshold to set, which EPIK, the other fast
+reference with one default for every reference, which EPIK, the other fast
 alignment-free placer, cannot do.
 
 **What the refusal costs.** A read of a strain the reference does not hold
-is usually placed (6% to 28% refused); a read of a species it does not hold
-is refused about half of the time (48% to 69%). When the two sides of the
-root share little with each other (a whole genus such as *Xanthomonas* or
-*Streptomyces*, with clades under 80% ANI apart), the query must share with
-the side it enters as much as the leaves of that side share with each other
-(the fourth reason above); most full-length genes of a new species are then
-refused. BLAST or a placer filtered on pendant length still refuse reads of
-other genera a little better on such references. To accept more, set `-m`
-by hand, or build one reference per clade.
+is placed (1% to 6% refused); a read of a species it does not hold is
+refused about half of the time (41% to 71% on the five groups, 31% to 96% on
+the four others). The default asks that half of the k-mers of a query be in
+the reference. On a reference that is very wide, such as 18S across
+eukaryotes, a sequence of a clade it does not hold shares few k-mers with it
+and most are refused (62%): use `-m screening`, a lower number or
+`-m isolate` there. BLAST or a placer filtered on pendant length still refuse
+reads of other genera a little better. To accept more, lower `-m`, or build
+one reference per clade.
 
 **Use another tool when:**
 
@@ -386,7 +401,8 @@ by hand, or build one reference per clade.
 - a false annotation costs more than time (BLAST with a lowest common
   ancestor);
 - the queries are full-length genes: EPA-ng or pplacer, filtered on pendant
-  length, are as safe and reach the exact clade 2.5 times more often;
+  length, are as safe and reach the exact clade almost three times more
+  often;
 - the marker is conserved over a deep, sparsely sampled tree, such as 18S
   across a kingdom.
 
@@ -395,7 +411,7 @@ tells which case a reference falls in before any query is placed. It
 measures in-lineage queries only: it does not tell how the reference will
 treat outsiders.
 
-These numbers come from five bacterial groups and two other markers. They
+These numbers come from nine bacterial groups and two other markers. They
 depend on the reference: check yours with `cls assess`, and with sequences
 you know to be outside it.
 
