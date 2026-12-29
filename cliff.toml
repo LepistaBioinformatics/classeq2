@@ -39,7 +39,7 @@ filter_unconventional = true
 split_commits = false
 protect_breaking_commits = true
 filter_commits = false
-tag_pattern = "v[0-9].*"
+tag_pattern = "^v[0-9].*"
 sort_commits = "oldest"
 commit_parsers = [
   { message = "^feat", group = "<!-- 0 -->Feat" },
