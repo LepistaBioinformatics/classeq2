@@ -20,7 +20,12 @@ command line and the API server, a watch mode
 of reads that arrive in a directory, on one or several databases, and raises
 a notice when a target clade reaches a number of reads.
 
-> **_NOTE:_** This tool are in development, don't use in production.
+## Versions
+
+From 1.0.0 the tool follows semantic versioning. Inside one major version the
+placements of a database, the defaults, the options and the formats of the
+outputs do not change: a later 1.x gives the results of 1.0.0, and a change
+to any of them is a new major version.
 
 ## Visit the Classeq book
 
