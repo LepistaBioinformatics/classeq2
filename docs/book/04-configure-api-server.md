@@ -189,8 +189,10 @@ looked at again, so a new analysis needs a new work directory.
 - **Use TLS in the proxy.** The server speaks plain HTTP.
 - **The server places with the defaults of `cls place`**: the evidence rule
   ([3.3](/docs/book/03-place-sequence-cli.md#33-the-evidence-rule)) with its
-  default values, and the match coverage that the database was calibrated with. An
-  analysis cannot ask for other settings; for those, use the command line.
+  default values, and the match coverage `community` unless the analysis
+  sets `matchCoverage`
+  ([3.4](/docs/book/03-place-sequence-cli.md#choosing-the-match-coverage--m)).
+  An analysis cannot ask for other settings; for those, use the command line.
 - **Size the watcher for the load.** Analyses are placed one after the other
   by each watcher, with `maxThreads` threads each.
 

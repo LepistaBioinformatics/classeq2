@@ -11,7 +11,7 @@ use classeq_core::{
     },
     use_cases::place_sequences,
 };
-use classeq_ports_lib::load_database;
+use classeq_ports_lib::{load_database, MatchCoverage};
 use std::time::Instant;
 use std::{path::PathBuf, time::Duration};
 use tracing::{info, info_span};
@@ -54,16 +54,25 @@ pub(crate) struct Arguments {
     #[arg(short, long)]
     pub(super) iterations: Option<i32>,
 
-    /// Minimum match coverage
+    /// Minimum match coverage: a word or a number from 0 to 1
     ///
-    /// The minimum match coverage between the query and the database
-    /// sequences. Without a value, a database built with calibration (cls
-    /// 0.12 or later) sets it from its own leaves: the lowest share of a
-    /// leaf's k-mers that the rest of the tree holds, or the share that the
-    /// two sides of the root hold of each other, whichever is lower, and
-    /// never less than a quarter of the first. Older databases use 0.7.
-    #[arg(short, long)]
-    pub(super) match_coverage: Option<f64>,
+    /// The share of the query's k-mers that the database must hold for the
+    /// query to be placed. A word names the kind of sample:
+    ///
+    /// - `isolate`: the threshold calibrated on the reference when the
+    ///   database was built (the default before cls 0.15). For samples in
+    ///   which almost every sequence is of the group of the reference or of
+    ///   a close relative.
+    /// - `screening` (0.3): as many sequences of the group as possible, to be
+    ///   checked afterwards.
+    /// - `community` (0.5): a mixed community.
+    /// - `environmental` (0.7): the group is rare in the sample and each
+    ///   placement stands as a notice, as in soil.
+    ///
+    /// A number replaces the calibrated threshold, as the words other than
+    /// `isolate` do.
+    #[arg(short, long, default_value = "community")]
+    pub(super) match_coverage: MatchCoverage,
 
     /// Remove intersection
     ///
@@ -205,7 +214,7 @@ pub(crate) fn place_sequences_cmd(
             &tree,
             &args.output_file_path,
             &args.iterations,
-            &args.match_coverage,
+            &args.match_coverage.value(),
             &args.force_overwrite,
             &args.out_format,
             &args.remove_intersection,

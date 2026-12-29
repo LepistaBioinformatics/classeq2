@@ -117,7 +117,7 @@ placement:
 #
 # Occurs when the query sequence has no overlapping kmers with the reference
 # tree, when the fraction of the query k-mers found in the tree is below the
-# minimum match coverage (controlled by the -m option, default 0.7), or when
+# minimum match coverage (controlled by the -m option, default community), or when
 # the children of the root tie for the best score. The placement field is
 # omitted and the reason is reported in `code`.
 ---
@@ -212,7 +212,7 @@ When to leave it at 2:
   every read of 150 bases is refused.
 
 What it does not do: it does not refuse sequences from outside the reference
-clade. That is the job of the calibrated coverage (section 3.4), and the share
+clade. That is the job of the match coverage (section 3.4), and the share
 of outside sequences placed is the same at every value in the table.
 
 To see the effect on your own reference before placing anything, run
@@ -247,7 +247,7 @@ Placement uses them as follows.
   such as a genome placed on a database of genes, has its coverage measured
   against the leaf's count instead of its own. A query that covers only part
   of the reference loci, such as one scaffold, is underestimated.
-- **Default match coverage.** Without `-m`, a query passes when it shares
+- **Calibrated match coverage (`-m isolate`).** A query passes when it shares
   with the tree at least as much as the tree's most distant leaf shares with
   it (the root's containment), or as much as the two sides of the root share
   with each other (the root crossing), whichever is lower. The threshold is
@@ -255,12 +255,58 @@ Placement uses them as follows.
   threshold of a database built before the root crossing existed. This
   refuses sequences of a sister group of the reference; on a deep reference,
   where the two sides of the root share almost nothing, it changes nothing.
-  Databases without calibration keep the 0.7 default.
+  Databases without calibration use 0.7. Since cls 0.15 this threshold is
+  asked for with `-m isolate`; the default is `community` (see below).
 - **Novelty test of the evidence rule.** The descent enters the children of a
   clade only when the query's coverage under that clade reaches
   `--min-containment-ratio` (default 0.25) times the clade's containment.
   Otherwise the query is taken to sit outside the clade's crown, and the
   placement stops at the clade.
+
+### Choosing the match coverage (`-m`)
+
+The match coverage is the share of the query's k-mers that the database must
+hold for the query to be placed. `-m` takes a word that names the kind of
+sample, or a number from 0 to 1.
+
+| `-m` | Value | For |
+|---|---|---|
+| `isolate` | the calibrated threshold of the database | Samples in which almost every sequence is of the group of the reference or of a close relative, such as isolates. The default before cls 0.15. |
+| `screening` | 0.3 | Finding as many sequences of the group as possible, to be checked afterwards. |
+| `community` (default) | 0.5 | A mixed community. |
+| `environmental` | 0.7 | Samples in which the group is rare and each placement stands as a notice, such as soil. |
+
+A number, and every word but `isolate`, replaces the calibrated threshold and
+the test under the root child of a deep reference
+([3.5](#35-refused-queries)).
+
+Why the choice matters: a read of another genus can share one short conserved
+stretch of the gene with the reference. On a deep reference the calibrated
+threshold is low, and that stretch is enough to pass it. Where the group of
+the reference is common this is rare; in soil, where almost every read of the
+gene comes from another genus, these reads outnumber the true ones.
+
+What each value does, on reads of 150 bases:
+
+| `-m` | In-lineage reads refused | Reads of another genus placed | Soil: placements of the genus of the reference |
+|---|---|---|---|
+| `isolate` | 27.8% | 1.0% | 1,335 of 7,797 (17%) |
+| `screening` | 17.6% | 5.4% | 1,943 of 5,285 (37%) |
+| `community` | 23.6% | 1.0% | 1,259 of 1,898 (66%) |
+| `environmental` | 30.2% | 0.2% | 809 of 1,003 (81%) |
+
+The first two columns are the median of five bacterial groups (the
+*Bacillus subtilis* group, *Bacteroides*, *Burkholderia*, *Streptomyces* and
+*Xanthomonas*, five marker genes each), on which the values were chosen:
+reads of a clade removed from the reference, and reads of other genera. Four other groups (*Mycobacterium*, *Pseudomonas*,
+*Staphylococcus* and *Vibrio*), not used for the choice, go the same way. The
+last column is a soil metagenome of a soybean field (400 million reads placed
+on 45 databases of these nine groups), where a placement was checked against
+the same genes of the representative genomes of GTDB. Other kinds of marker
+and of sample were not tested.
+
+`cls assess` takes the same values with `--match-coverage`
+([2.6](/docs/book/02-build-db.md#26-check-a-reference-before-building)).
 
 ## 3.5 Refused queries
 
@@ -270,8 +316,8 @@ database there are four reasons, given in the message:
 | Message | Meaning |
 |---|---|
 | `may not be related to the phylogeny` | No k-mer of the query is in the database. |
-| `Insufficient kmers coverage` | The query shares fewer k-mers with the tree than the default match coverage of [3.4](#34-calibrated-databases) asks. This is the test that measures distance. |
-| `Insufficient kmers coverage under the root child` | The reference is deep: the two sides of its root share with each other under a quarter of what a side shares within itself. The query shares less with the side it enters than nearly all of that side's own leaves do (their 5th percentile, measured at `build-db`). Sequences of neighbouring genera end here on a reference of a whole genus, and so do many species the reference does not hold. |
+| `Insufficient kmers coverage` | The query shares fewer k-mers with the tree than the match coverage of [3.4](#choosing-the-match-coverage--m) asks. This is the test that measures distance. |
+| `Insufficient kmers coverage under the root child` | Only with `-m isolate`. The reference is deep: the two sides of its root share with each other under a quarter of what a side shares within itself. The query shares less with the side it enters than nearly all of that side's own leaves do (their 5th percentile, measured at `build-db`). Sequences of neighbouring genera end here on a reference of a whole genus, and so do many species the reference does not hold. |
 | `No decisive evidence among the root children` | The query is related to the tree and two or more children of the root hold k-mers of their own, none of them clearly ahead: the reference contradicts itself about the query. Sequences of a sister group of the reference often end here. |
 
 A query that passes the coverage tests and holds no k-mer specific to any
@@ -543,8 +589,8 @@ record has a `placement` field; an `Unclassifiable` query has none.
 | `Inconclusive` | `Multiple proposals` | yes, on the parent of the tied clades | `--no-evidence-rule` | Two or more children of an internal clade tie for the best score. The record lists them as `proposals`. |
 | `Unclassifiable` | `Query sequence "<name>" may not be related to the phylogeny` | no | both | No k-mer of the query is in the database. |
 | `Unclassifiable` | `Query sequence has no overlapping kmers with the reference tree` | no | both | The query has k-mers in the database, and none of them is indexed under the root of the tree. |
-| `Unclassifiable` | `Insufficient kmers coverage: <n>` | no | both | The query shares `<n>` k-mers with the tree, fewer than the match coverage asks (`-m`, or the calibrated threshold of [3.4](#34-calibrated-databases)). |
-| `Unclassifiable` | `Insufficient kmers coverage under the root child <clade>: <n>` | no | both, calibrated database | Deep reference: the query shares with the side of the root it enters less than nearly all of that side's own leaves do. |
+| `Unclassifiable` | `Insufficient kmers coverage: <n>` | no | both | The query shares `<n>` k-mers with the tree, fewer than the match coverage asks (`-m`, `community` by default: [3.4](#choosing-the-match-coverage--m)). |
+| `Unclassifiable` | `Insufficient kmers coverage under the root child <clade>: <n>` | no | both, calibrated database, `-m isolate` | Deep reference: the query shares with the side of the root it enters less than nearly all of that side's own leaves do. |
 | `Unclassifiable` | `No decisive evidence among the root children: best <n>, strongest sibling <m>` | no | evidence rule | Two or more children of the root hold k-mers of their own and none is clearly ahead. |
 | `Unclassifiable` | `Tie between root children [<clades>] with <n> matching kmers each` | no | `--no-evidence-rule` | The children of the root tie for the best score. |
 | `Unclassifiable` | `Tree introspection not possible. Query sequence has no overlapping kmers with the reference tree` | no | `--no-evidence-rule` | No child of the root carries any k-mer of the query. |

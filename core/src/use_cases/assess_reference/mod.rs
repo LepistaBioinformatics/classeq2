@@ -253,6 +253,10 @@ pub struct AssessOptions {
 
     /// The most leaves used as queries for each missing clade.
     pub leaves_per_clade: usize,
+
+    /// The minimum match coverage, as in `place_sequences`: a value replaces
+    /// every calibrated coverage test.
+    pub match_coverage: Option<f64>,
 }
 
 impl Default for AssessOptions {
@@ -262,6 +266,7 @@ impl Default for AssessOptions {
             read_length: 150,
             reads_per_leaf: 5,
             leaves_per_clade: 3,
+            match_coverage: None,
         }
     }
 }
@@ -410,6 +415,7 @@ fn simulate(
     calibration: Option<&Calibration>,
     root: u64,
     rule: &EvidenceRule,
+    match_coverage: Option<f64>,
     missing: (u32, u32),
     sequence: &str,
 ) -> Option<(Option<u64>, Stop)> {
@@ -437,9 +443,15 @@ fn simulate(
         .filter(|ratio| *ratio > 0.0)
         .unwrap_or(DEFAULT_CONTAINMENT_RATIO);
 
-    let min_match_coverage = calibration
-        .and_then(|c| c.root_coverage(root, containment_ratio, sequence.len()))
-        .unwrap_or(0.7);
+    // A coverage from the caller replaces every calibrated coverage test.
+    let min_match_coverage = match match_coverage {
+        Some(value) => value.clamp(0.0, 1.0),
+        None => calibration
+            .and_then(|c| {
+                c.root_coverage(root, containment_ratio, sequence.len())
+            })
+            .unwrap_or(0.7),
+    };
 
     let holders = Holders::find(map, layout, &kmers, missing);
     let mut alive = (0..holders.bounds.len()).collect::<Vec<usize>>();
@@ -472,7 +484,8 @@ fn simulate(
         })
         .max_by_key(|(_, held)| *held)
         .and_then(|(side, held)| {
-            calibration?
+            calibration
+                .filter(|_| match_coverage.is_none())?
                 .side_coverage(side, sequence.len())
                 .map(|lowest| (held, lowest))
         });
@@ -712,6 +725,7 @@ pub fn assess_tree(
                         calibration,
                         tree.root.id,
                         &options.rule,
+                        options.match_coverage,
                         node.span(),
                         query,
                     ) else {

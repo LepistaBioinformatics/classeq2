@@ -452,3 +452,60 @@ fn place_fails_on_fasta_without_header() {
             "unexpected sequence without header",
         ));
 }
+
+/// `-m` takes a word or a number: `community` is the default and stands for
+/// 0.5, and a word that is not one of the four is refused.
+#[test]
+fn place_takes_the_match_coverage_as_a_word_or_a_number() {
+    let s = setup(61);
+
+    let run = |name: &str, coverage: Option<&str>| {
+        let out = s.dir.path().join(name);
+        let mut cmd = place(&s.db, &out);
+        cmd.arg(&s.query_path).args(["--out-format", "jsonl"]);
+        if let Some(coverage) = coverage {
+            cmd.args(["-m", coverage]);
+        }
+        cmd.assert().success();
+        std::fs::read_to_string(s.dir.path().join(format!("{name}.jsonl")))
+            .unwrap()
+    };
+
+    let default = run("default", None);
+    assert_eq!(default, run("word", Some("community")));
+    assert_eq!(default, run("number", Some("0.5")));
+
+    for word in ["isolate", "screening", "environmental"] {
+        run(word, Some(word));
+    }
+
+    place(&s.db, &s.dir.path().join("bad"))
+        .arg(&s.query_path)
+        .args(["-m", "strict"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("is not a match coverage"));
+}
+
+/// The number is the threshold itself: at 0 every query is placed, and at 1
+/// the queries, which carry mutations, are refused.
+#[test]
+fn place_refuses_at_a_full_match_coverage_what_a_null_one_places() {
+    let s = setup(62);
+
+    let placed = |coverage: &str| {
+        let out = s.dir.path().join(format!("m{coverage}"));
+        place(&s.db, &out)
+            .arg(&s.query_path)
+            .args(["--out-format", "jsonl", "-m", coverage])
+            .assert()
+            .success();
+        read_jsonl_results(&s.dir.path().join(format!("m{coverage}.jsonl")))
+            .values()
+            .filter(|result| placed_id(result).is_some())
+            .count()
+    };
+
+    assert_eq!(placed("0"), s.queries.len());
+    assert_eq!(placed("1"), 0);
+}
