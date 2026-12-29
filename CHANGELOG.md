@@ -1,4 +1,11 @@
 
+## v0.16.0 (2026-12-29)
+
+### Feat
+
+- watch a directory of reads for target organisms, and read FASTQ and gzip (#39)
+
+
 ## v0.15.0 (2026-12-29)
 
 ### BREAKING CHANGE
