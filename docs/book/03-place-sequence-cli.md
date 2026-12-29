@@ -53,6 +53,8 @@ a `scores` object, a descent that stops at an internal node gives the message
 `Evidence below threshold`, and no record is `Inconclusive`. The
 `MaxResolutionReached` and `Inconclusive` examples are those of
 `--no-evidence-rule`.
+Every status and message is listed in
+[3.9](#39-statuses-messages-and-errors).
 
 ```yaml
 # Ids and k-mer counts below are illustrative.
@@ -132,6 +134,8 @@ no clade left behind on the way from the root. The child must hold at least
 `--max-rival-ratio` times as many (default 0.2; lower is stricter). Otherwise
 the placement stops at the current clade with `MaxResolutionReached`. A tie
 never happens, so no record is `Inconclusive`.
+The messages that go with each stop are in
+[3.9](#39-statuses-messages-and-errors).
 
 With `--no-evidence-rule` the descent follows the child with the most query
 k-mers, by any margin. A query from a lineage that the reference lacks then
@@ -279,6 +283,9 @@ root`. Short reads of a conserved stretch of the gene end here. Up to version
 
 Refused queries are the intended answer for sequences from outside the
 reference. Use `-m` to set the coverage threshold by hand.
+The table above holds the reasons met with the defaults on a calibrated
+database; [3.9](#39-statuses-messages-and-errors) lists every message, with
+those of `--no-evidence-rule` and the errors written to the `.error` file.
 
 The third reason depends on where the tree is rooted: it refuses a distant
 sequence only when the root splits the reference into sides that match it
@@ -512,6 +519,67 @@ layout of the releases, `<root>/databases/index.json` and
 cls db list --index /data/classeq/databases/index.json
 cls db fetch bsub-gyrb --index /data/classeq/databases/index.json
 ```
+
+## 3.9 Statuses, messages and errors
+
+Every query ends in one of two files. The output file (`-o`) has one record
+for each query that was examined, and the `code` field of the record is the
+status, followed by a message when the status has one. The file with the same
+name and the extension `.error` has one line for each query that could not be
+examined.
+
+### Statuses and messages
+
+The first four columns are what the record carries. A query is placed when the
+record has a `placement` field; an `Unclassifiable` query has none.
+
+| Status | Message in `code` | Placed | Rule | Meaning |
+|---|---|---|---|---|
+| `IdentityFound` | none | yes, on a leaf | both | The descent ended at a leaf of the reference tree. |
+| `MaxResolutionReached` | `Evidence below threshold` | yes, on an internal clade | evidence rule | No child of the clade holds enough k-mers of its own, or a sibling holds too many ([3.3](#33-the-evidence-rule)). The placement stops at the clade. |
+| `MaxResolutionReached` | `Query more distant than the clade's leaves` | yes, on an internal clade | evidence rule, calibrated database | Novelty test: the query shares less with the clade than `--min-containment-ratio` times what the clade's own leaves share with the rest of it ([3.4](#34-calibrated-databases)). The placement stops at the clade. |
+| `MaxResolutionReached` | `No k-mer specific to a child of the root` | yes, on the root | evidence rule | The query passed the coverage tests on a region the whole reference shares. It belongs to the reference and cannot be resolved ([3.5](#35-refused-queries)). |
+| `MaxResolutionReached` | `LCA Accepted` | yes, on an internal clade | `--no-evidence-rule` | No child of the clade carries any k-mer of the query. In practice only with `--remove-intersection`. |
+| `Inconclusive` | `Multiple proposals` | yes, on the parent of the tied clades | `--no-evidence-rule` | Two or more children of an internal clade tie for the best score. The record lists them as `proposals`. |
+| `Unclassifiable` | `Query sequence "<name>" may not be related to the phylogeny` | no | both | No k-mer of the query is in the database. |
+| `Unclassifiable` | `Query sequence has no overlapping kmers with the reference tree` | no | both | The query has k-mers in the database, and none of them is indexed under the root of the tree. |
+| `Unclassifiable` | `Insufficient kmers coverage: <n>` | no | both | The query shares `<n>` k-mers with the tree, fewer than the match coverage asks (`-m`, or the calibrated threshold of [3.4](#34-calibrated-databases)). |
+| `Unclassifiable` | `Insufficient kmers coverage under the root child <clade>: <n>` | no | both, calibrated database | Deep reference: the query shares with the side of the root it enters less than nearly all of that side's own leaves do. |
+| `Unclassifiable` | `No decisive evidence among the root children: best <n>, strongest sibling <m>` | no | evidence rule | Two or more children of the root hold k-mers of their own and none is clearly ahead. |
+| `Unclassifiable` | `Tie between root children [<clades>] with <n> matching kmers each` | no | `--no-evidence-rule` | The children of the root tie for the best score. |
+| `Unclassifiable` | `Tree introspection not possible. Query sequence has no overlapping kmers with the reference tree` | no | `--no-evidence-rule` | No child of the root carries any k-mer of the query. |
+
+To count the queries by reason, match the beginning of the message: the names,
+clade ids and counts change from one query to the next.
+
+### Errors of a query
+
+A query that could not be examined is written to the `.error` file as its
+name, a tab, and `[codes=<code> error_type=use-case-error] <message>`. The
+other queries of the run are not affected.
+
+| Message | Code | Meaning |
+|---|---|---|
+| `The sequence does not contain enough kmers.` | `UCPLACE0005` | The sequence is shorter than the k-mer size plus one, so it has fewer than two k-mers. Reads trimmed to a few tens of bases end here. |
+| `The maximum number of iterations has been reached.` | `UCPLACE0010` | The descent took more steps than `--iterations` allows. Raise the option for a very deep tree. |
+| `The root node does not have children. This is unexpected.` | none | The tree of the database has a single node. Build the database again. |
+| `Could not read the database: <reason>` | none | The database could not be read while the query was matched. |
+
+### Errors of the run
+
+These stop `cls place` before any query is placed, and are printed to the
+terminal.
+
+| Message | Meaning |
+|---|---|
+| `Could not create output directory <path>: <reason>` | The directory of `-o` does not exist and could not be created. |
+| `Could not read query sequences: <reason>` | The query file is missing or is not FASTA. |
+| `Could not overwrite existing file <path> when overwrite option is `false`.` | The output exists. Use `-f` to replace it. |
+| `Could not create output file <path>: <reason>` | The output or the `.error` file could not be opened for writing. |
+| `Could not write output file <path>: <reason>` | Writing failed, for example on a full disk. |
+
+The codes that begin with `UCPLACE` and `UCTREE` also label the log records of
+each step; see [6. Telemetry and Benchmark](/docs/book/06-telemetry-and-benchmark.md).
 
 ---
 

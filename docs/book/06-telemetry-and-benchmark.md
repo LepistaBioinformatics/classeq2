@@ -108,6 +108,12 @@ the placement output. The matching `UCPLACE0006` record is logged at the DEBUG
 level, so the default INFO log does not grow with the number of unrelated
 queries. The watcher rotates its log file (`--log-file`) daily.
 
+Two of these codes also reach the `.error` file of `cls place`, as the code of
+a query that could not be examined (`UCPLACE0005`, too few k-mers;
+`UCPLACE0010`, too many iterations). The statuses, messages and errors of a
+placement are listed in
+[3.9](/docs/book/03-place-sequence-cli.md#39-statuses-messages-and-errors).
+
 For a detailed information about the telemetry codes, you can see the
 aforementioned telemetry codes files.
 
