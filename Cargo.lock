@@ -1192,6 +1192,7 @@ dependencies = [
  "apalis",
  "clap",
  "classeq-core",
+ "flate2",
  "serde 1.0.229",
  "serde-saphyr",
  "serde_json",

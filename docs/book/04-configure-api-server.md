@@ -180,6 +180,10 @@ three state files. For each waiting directory the watcher:
 An analysis is taken once. A directory with a success or an error file is not
 looked at again, so a new analysis needs a new work directory.
 
+The same program has a second command, `cls-watcher detect`, which needs no
+API: it watches a directory of files of reads and tells when a clade of
+interest is found ([chapter 7](/docs/book/07-watch-a-directory.md)).
+
 ## 4.6 Before opening it to others
 
 - **There is no authentication.** Whoever reaches the server can create work

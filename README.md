@@ -14,6 +14,12 @@ by the kind of sample
 gives the comparison with other tools and the cases where another tool is the
 better choice.
 
+The queries may be FASTA or FASTQ, plain or compressed with gzip. Besides the
+command line and the API server, a watch mode
+([`cls-watcher detect`](/docs/book/07-watch-a-directory.md)) places the files
+of reads that arrive in a directory, on one or several databases, and raises
+a notice when a target clade reaches a number of reads.
+
 > **_NOTE:_** This tool are in development, don't use in production.
 
 ## Visit the Classeq book
