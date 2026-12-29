@@ -1,4 +1,15 @@
 
+## v0.15.0 (2026-12-29)
+
+### BREAKING CHANGE
+
+- without `-m`, `cls place`, `cls assess` and the watcher use a match coverage of 0.5 instead of the threshold calibrated on the reference. `-m isolate` (`--match-coverage isolate` in `assess`) gives the former behaviour. `AssessOptions` has a new field, `match_coverage`.
+
+### Feat
+
+- match coverage takes a word for the kind of sample, and community (0.5) is the default (#37)
+
+
 ## v0.14.0 (2026-12-24)
 
 ### BREAKING CHANGE
