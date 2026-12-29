@@ -1,4 +1,12 @@
 
+## v1.0.0 (2026-12-29)
+
+First stable release. The code is that of v0.16.0, and the placement logic is
+that of v0.15.0. From this version the tool follows semantic versioning: a
+change to the placements, the defaults, the options or the formats of the
+outputs is a new major version.
+
+
 ## v0.16.0 (2026-12-29)
 
 ### Feat
