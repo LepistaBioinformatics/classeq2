@@ -194,6 +194,62 @@ fn files_are_placed_once_and_the_state_survives_a_restart() {
     assert!(report.lines().any(|line| line.ends_with("\t1\tyes")));
 }
 
+/// BUG-046: a read placed at a leaf carries the clade as an object, not as a
+/// number, and was dropped from the records, the counts and the notices.
+#[test]
+fn reads_placed_at_a_leaf_are_counted() {
+    let tmp = TempDir::new().unwrap();
+    let config = config(&tmp, 1);
+    let database = load(&config.databases[0]).unwrap();
+
+    let out = tmp.path().join("direct");
+    place_sequences(
+        FileOrStdin::from_file(&query().to_string_lossy()),
+        &database.tree,
+        &out,
+        &None,
+        &config.match_coverage.value(),
+        &true,
+        &OutputFormat::Jsonl,
+        &None,
+        &Some(EvidenceRule::default()),
+        &None,
+    )
+    .unwrap();
+
+    let expected = std::fs::read_to_string(out.with_extension("jsonl"))
+        .unwrap()
+        .lines()
+        .filter(|line| line.contains("\"placement\""))
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+
+    let leaf = expected
+        .iter()
+        .find_map(|line| {
+            let record: serde_json::Value = serde_json::from_str(line).unwrap();
+            record["placement"]["clade"]["id"].as_u64()
+        })
+        .expect("the sample has a read placed at a leaf");
+
+    let placed_path = tmp.path().join("placed.jsonl");
+    let (_, counts) = place_on(
+        &query(),
+        &database,
+        &config.match_coverage,
+        tmp.path(),
+        &placed_path,
+    )
+    .unwrap();
+
+    assert_eq!(counts[&database.tree.root.id], expected.len() as u64);
+    assert!(counts[&leaf] > 0);
+    assert_eq!(
+        std::fs::read_to_string(placed_path).unwrap().lines().count(),
+        expected.len()
+    );
+}
+
 #[test]
 fn a_target_must_exist_in_the_database() {
     let tmp = TempDir::new().unwrap();
