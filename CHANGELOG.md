@@ -1,4 +1,11 @@
 
+## v1.0.1 (2026-12-30)
+
+### Fix
+
+- count the reads placed at a leaf in detect (#42)
+
+
 ## v1.0.0 (2026-12-29)
 
 First stable release. The code is that of v0.16.0, and the placement logic is
