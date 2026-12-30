@@ -436,7 +436,8 @@ fn place_on(
         let Some(clade) = record
             .get("placement")
             .and_then(|placement| placement.get("clade"))
-            .and_then(|clade| clade.as_u64())
+            // A leaf is written as an object, an internal clade as a number.
+            .and_then(|clade| clade.get("id").unwrap_or(clade).as_u64())
         else {
             continue;
         };
