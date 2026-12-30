@@ -159,8 +159,12 @@ placements are. Three things bear on it.
 Set `minReads` above the number of reads that a sample without the target
 gives. A run of the watcher on such a sample shows that number in
 `report.tsv`. The statuses and messages of the placed records are listed in
-[3.9](/docs/book/03-place-sequence-cli.md#39-statuses-messages-and-errors).
+[3.9](/docs/book/03-place-sequence-cli.md#39-statuses-messages-and-errors),
+and [chapter 8](/docs/book/08-reading-the-results.md) reads the notices of a
+soil metagenome, the right ones and the false ones.
 
 ---
 
 [◀️ Prev | Telemetry and Benchmark](/docs/book/06-telemetry-and-benchmark.md)
+
+[▶️ Next | Reading the Results: Cases](/docs/book/08-reading-the-results.md)

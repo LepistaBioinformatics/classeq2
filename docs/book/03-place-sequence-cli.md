@@ -301,10 +301,10 @@ What each value does, on reads of 150 bases:
 
 | `-m` | In-lineage reads refused | Reads of another genus placed | Soil: placements of the genus of the reference |
 |---|---|---|---|
-| `isolate` | 27.8% | 1.0% | 1,335 of 7,797 (17%) |
-| `screening` | 17.6% | 5.4% | 1,943 of 5,285 (37%) |
-| `community` | 23.6% | 1.0% | 1,259 of 1,898 (66%) |
-| `environmental` | 30.2% | 0.2% | 809 of 1,003 (81%) |
+| `isolate` | 27.8% | 1.0% | 1,434 of 7,763 (18%) |
+| `screening` | 17.6% | 5.4% | 2,073 of 5,285 (39%) |
+| `community` | 23.6% | 1.0% | 1,361 of 1,898 (72%) |
+| `environmental` | 30.2% | 0.2% | 882 of 1,003 (88%) |
 
 The first two columns are the median of five bacterial groups (the
 *Bacillus subtilis* group, *Bacteroides*, *Burkholderia*, *Streptomyces* and
@@ -314,7 +314,8 @@ reads of a clade removed from the reference, and reads of other genera. Four oth
 last column is a soil metagenome of a soybean field (400 million reads placed
 on 45 databases of these nine groups), where a placement was checked against
 the same genes of the representative genomes of GTDB. Other kinds of marker
-and of sample were not tested.
+and of sample were not tested. [Chapter 8](/docs/book/08-reading-the-results.md)
+reads this sample group by group.
 
 `cls assess` takes the same values with `--match-coverage`
 ([2.6](/docs/book/02-build-db.md#26-check-a-reference-before-building)).
@@ -613,6 +614,9 @@ record has a `placement` field; an `Unclassifiable` query has none.
 
 To count the queries by reason, match the beginning of the message: the names,
 clade ids and counts change from one query to the next.
+
+What each status means for a sample, with cases of isolates and of a field
+sample, is in [chapter 8](/docs/book/08-reading-the-results.md).
 
 ### Errors of a query
 

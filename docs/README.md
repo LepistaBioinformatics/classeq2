@@ -34,3 +34,4 @@ FASTA or FASTQ, plain or compressed with gzip.
 - [05. Place Sequences using the API 🔗](/docs/book/05-submit-placement-to-api.md)
 - [06. Telemetry and Benchmarking Classeq 🕒](/docs/book/06-telemetry-and-benchmark.md)
 - [07. Watch a Directory for Target Organisms 🔭](/docs/book/07-watch-a-directory.md): files of reads placed as they arrive, on one or several databases, with a notice when a target clade reaches a number of reads
+- [08. Reading the Results: Cases 🔎](/docs/book/08-reading-the-results.md): what a record says, cases of isolates and of a field sample, and what to check before reporting a group
