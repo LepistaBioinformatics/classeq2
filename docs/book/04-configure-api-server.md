@@ -142,7 +142,16 @@ curl http://localhost:8080/
 # healthy
 
 curl http://localhost:8080/models
-# [{"id":"85db5358-0ae8-3714-921d-dba6c2d7bd59","name":"Bacillus subtilis group","gene":"gyrB"}]
+```
+
+```json
+[
+  {
+    "id": "85db5358-0ae8-3714-921d-dba6c2d7bd59",
+    "name": "Bacillus subtilis group",
+    "gene": "gyrB"
+  }
+]
 ```
 
 ## 4.4 What is on disk

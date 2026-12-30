@@ -124,10 +124,23 @@ All in the `output` directory, and all written again after each file:
 | `notices.jsonl` | One line per notice. |
 | `state.json` | The state from which the watcher starts again. Do not edit it; remove it, with the rest of the directory, to start from nothing. |
 
-A notice:
+A notice. In the file it is one line; it is shown here over several, to be
+read:
 
 ```json
-{"time":"2026-12-29T22:21:56.844207459+00:00","database":"xan-gyrb","target":"Xanthomonas citri","clades":[82],"reads":142,"minReads":50,"file":"lane1.fastq.gz","filesProcessed":1,"readsProcessed":1400}
+{
+  "time": "2026-12-29T22:21:56.844207459+00:00",
+  "database": "xan-gyrb",
+  "target": "Xanthomonas citri",
+  "clades": [
+    82
+  ],
+  "reads": 142,
+  "minReads": 50,
+  "file": "lane1.fastq.gz",
+  "filesProcessed": 1,
+  "readsProcessed": 1400
+}
 ```
 
 `reads` is the number of reads of the target when the notice was raised,

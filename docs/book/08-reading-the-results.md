@@ -20,14 +20,48 @@ The statuses and messages named here are listed in
 
 ## 8.1 What a record says, and what it does not
 
-A record of `--out-format jsonl`, with illustrative values:
+A record of `--out-format jsonl`, with illustrative values. In the file a
+record is one line; it is shown here over several, to be read:
 
 ```json
-{"query":"read-17","code":"MaxResolutionReached: Evidence below threshold",
- "annotations":[{"clade":0,"meta":[{"SciName":"Xanthomonas"},{"Rank":"genus"}]},
-                {"clade":82,"meta":[{"SciName":"Xanthomonas citri"},{"Rank":"species"}]}],
- "placement":{"status":"MaxResolutionReached","clade":85,"message":"Evidence below threshold"},
- "scores":{"coverage":0.91,"evidence":34,"rival":0}}
+{
+  "query": "read-17",
+  "code": "MaxResolutionReached: Evidence below threshold",
+  "annotations": [
+    {
+      "clade": 0,
+      "meta": [
+        {
+          "SciName": "Xanthomonas"
+        },
+        {
+          "Rank": "genus"
+        }
+      ]
+    },
+    {
+      "clade": 82,
+      "meta": [
+        {
+          "SciName": "Xanthomonas citri"
+        },
+        {
+          "Rank": "species"
+        }
+      ]
+    }
+  ],
+  "placement": {
+    "status": "MaxResolutionReached",
+    "clade": 85,
+    "message": "Evidence below threshold"
+  },
+  "scores": {
+    "coverage": 0.91,
+    "evidence": 34,
+    "rival": 0
+  }
+}
 ```
 
 | Field | Read it as |

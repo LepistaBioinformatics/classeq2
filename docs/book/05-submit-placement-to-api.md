@@ -32,7 +32,13 @@ curl http://localhost:8080/models
 ```
 
 ```json
-[{"id":"85db5358-0ae8-3714-921d-dba6c2d7bd59","name":"Bacillus subtilis group","gene":"gyrB"}]
+[
+  {
+    "id": "85db5358-0ae8-3714-921d-dba6c2d7bd59",
+    "name": "Bacillus subtilis group",
+    "gene": "gyrB"
+  }
+]
 ```
 
 Keep the `id` of the database to use.
@@ -44,7 +50,9 @@ curl -X POST http://localhost:8080/wd
 ```
 
 ```json
-{"workDirId":"01a1e7dd-a374-7320-9df6-e30c77a35ab5"}
+{
+  "workDirId": "01a1e7dd-a374-7320-9df6-e30c77a35ab5"
+}
 ```
 
 The identifier is the only key to the analysis. Keep it; the server has no
@@ -60,7 +68,10 @@ curl -X POST -F "file=@reads.fasta" http://localhost:8080/wd/$WD
 ```
 
 ```json
-{"status":201,"msg":"File saved successfully"}
+{
+  "status": 201,
+  "msg": "File saved successfully"
+}
 ```
 
 A second upload under the same name is refused with `409`. Add `?force=true`
@@ -74,7 +85,16 @@ curl http://localhost:8080/wd/$WD
 ```
 
 ```json
-[{"id":23013,"name":"input/reads.fasta","createdAt":"2026-11-17T04:57:04.659082677+00:00","updatedAt":"2026-11-17T04:57:04.659082677+00:00","accessedAt":"2026-11-17T04:57:04.659082677+00:00","size":4440}]
+[
+  {
+    "id": 23013,
+    "name": "input/reads.fasta",
+    "createdAt": "2026-11-17T04:57:04.659082677+00:00",
+    "updatedAt": "2026-11-17T04:57:04.659082677+00:00",
+    "accessedAt": "2026-11-17T04:57:04.659082677+00:00",
+    "size": 4440
+  }
+]
 ```
 
 Here the file is number `23013`.
@@ -96,7 +116,10 @@ curl -X POST http://localhost:8080/wd/$WD/config \
 ```
 
 ```json
-{"status":201,"msg":"Analysis configuration saved successfully"}
+{
+  "status": 201,
+  "msg": "Analysis configuration saved successfully"
+}
 ```
 
 | Field | Required | Meaning |
